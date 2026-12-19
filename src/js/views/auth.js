@@ -53,7 +53,7 @@ V.reset = () => !Api.on ? authWrap('Восстановление пароля', 
   <div class="note">${I('mail', 'width:20px;height:20px')}<div><div class="b">Сервер не подключён</div><p class="sm" style="margin-top:4px">Это локальная версия без сервера, поэтому письмо со ссылкой для сброса не отправится. Если помнишь пароль, войди и смени его в «Настройки → Аккаунт».</p></div></div>
   <a class="btn pr" href="#login">Вернуться ко входу</a></div>`)
   : authWrap('Восстановление пароля', UI.resetSent ? `Мы отправили письмо на ${UI.resetEmail}. Нажми на ссылку в письме или введи код из письма и новый пароль.` : 'Укажи почту, и мы пришлём код для сброса пароля.', `<form data-form="reset" class="stack" novalidate>
-  ${UI.resetSent ? `<label class="field">Код из письма<input id="rs-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="otp" required></label>
+  ${UI.resetSent ? `<label class="field">Код из письма<input id="rs-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" class="otp" required></label>
     <label class="field">Новый пароль<input id="rs-pw" type="password" autocomplete="new-password" required><span class="xs mu" style="font-weight:500">${esc(t('pwHint'))}</span></label>`
   : `<label class="field">${esc(t('fEmail'))}<input id="rs-email" type="email" inputmode="email" autocomplete="username" required></label>`}
   <button class="btn pr big" type="submit" ${UI.busy === 'reset' ? 'disabled' : ''}>${UI.busy === 'reset' ? 'Подождите…' : UI.resetSent ? 'Сменить пароль' : 'Отправить код'}</button>
@@ -61,7 +61,7 @@ V.reset = () => !Api.on ? authWrap('Восстановление пароля', 
 
 V.verify = () => !UI.verify ? V.login() : authWrap('Подтверди почту', `Мы отправили письмо на ${UI.verify.email}. Нажми на кнопку в письме, и ты сразу войдёшь. Если в письме есть код, введи его здесь. Письмо может прийти через минуту, проверь и «Спам».`, `<form data-form="verify" class="stack" novalidate>
   ${UI.verifyErr ? `<div class="note err" role="alert">${esc(UI.verifyErr)}</div>` : ''}
-  <label class="field">Код из письма<input id="v-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="otp" required autofocus></label>
+  <label class="field">Код из письма<input id="v-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" class="otp" required autofocus></label>
   <button class="btn pr big" type="submit" ${UI.busy === 'verify' ? 'disabled' : ''}>${UI.busy === 'verify' ? 'Проверяем…' : 'Подтвердить'}</button>
   <button type="button" class="btn link" data-a="resend">Отправить письмо ещё раз</button>
   <a class="btn link" href="#login">Уже нажал(а) ссылку в письме? Войти</a></form>`);

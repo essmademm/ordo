@@ -1,0 +1,27 @@
+{
+  "name": "ordo",
+  "version": "1.0.0",
+  "description": "Ordo — студенческая платформа Ala-Too",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs 8080",
+    "lint": "node scripts/check.mjs",
+    "test:unit": "node --test tests/unit/*.test.cjs",
+    "test:e2e": "playwright test -c playwright.config.cjs",
+    "test": "npm run lint && npm run test:unit && npm run test:e2e",
+    "build": "node scripts/build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  },
+  "private": true
+}

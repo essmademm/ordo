@@ -1,0 +1,17 @@
+{
+  "name": "Ordo — студенты Ala-Too",
+  "short_name": "Ordo",
+  "description": "Репетиторы, обмен знаниями, события, стажировки, команды и маркет для студентов Ala-Too.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F5FF",
+  "theme_color": "#6C47FF",
+  "lang": "ru",
+  "icons": [
+    {"src": "public/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "public/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "public/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

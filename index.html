@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ordo — студенческое приложение Ala-Too</title>
+<meta name="description" content="Ordo: репетиторы, обмен знаниями, события, стажировки, команды и маркет для студентов Ala-Too.">
+<meta name="theme-color" content="#6C47FF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="public/icons/icon-192.png">
+<link rel="apple-touch-icon" href="public/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ordo">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/css/base.css">
+<link rel="stylesheet" href="src/css/app.css">
+</head>
+<body>
+<div id="app" class="app"><p style="padding:40px;text-align:center;font-family:Onest,system-ui,sans-serif">Ordo…</p></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="src/vendor/supabase.js"></script>
+<!-- Порядок важен: данные → ядро → сервер → экраны → действия -->
+<script src="src/js/icons.js"></script>
+<script src="src/js/data.js"></script>
+<script src="src/js/reco.js"></script>
+<script src="src/js/core.js"></script>
+<script src="src/js/i18n.js"></script>
+<script src="src/js/api.js"></script>
+<script src="src/js/shell.js"></script>
+<script src="src/js/views/auth.js"></script>
+<script src="src/js/views/home.js"></script>
+<script src="src/js/views/sections.js"></script>
+<script src="src/js/views/me.js"></script>
+<script src="src/js/views/stats.js"></script>
+<script src="src/js/actions.js"></script>
+</body>
+</html>

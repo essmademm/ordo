@@ -22,12 +22,18 @@ function render() {
   app.className = 'app' + (isDark() ? ' dark' : '');
   document.documentElement.lang = DB.lang === 'en' ? 'en' : DB.lang === 'ky' ? 'ky' : 'ru';
   app.innerHTML = view(r);
+  translateDom(app);
   if (changed && me()) Api.track('view', {route:r.split('-')[0]});
   curRoute = r;
+  appBadge();
   document.title = (r === 'home' || r === 'welcome' ? '' : (document.querySelector('h1')?.textContent || '') + ' · ') + 'Ordo';
   if (changed) { scrollTo(0, 0); if (r.startsWith('chat-')) { const m = document.getElementById('msgs'); m?.lastElementChild?.scrollIntoView({block:'end'}); } }
 }
 addEventListener('hashchange', render);
+// Число на иконке приложения (как у обычных приложений): непрочитанные уведомления и сообщения
+let lastBadge = -1;
+function appBadge() { if (!('setAppBadge' in navigator)) return; const n = me() ? unreadN() + unreadChats() + inboxN() : 0; if (n === lastBadge) return; lastBadge = n;
+  (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); }
 
 // ---------- Переписка и автоответы демо-людей ----------
 const ctxOf = id => ABROAD.some(a => a.id === id) ? 'abroad' : SEED_TUTORS.some(x => x.id === id) ? 'lesson' : 'friend';
@@ -87,9 +93,8 @@ setInterval(tick, 1500);
 // ---------- Демо-аккаунт (отдельно от регистрации) ----------
 function demoUser() {
   let u = Object.values(DB.users).find(x => x.demo); if (u) return u;
-  u = {id:'demo', demo:true, email:'demo@ordo.kg', verified:false, created:Date.now(), privacy:{showGpa:false}, tutor:{status:'none'}, state:freshState(), profile:{name:'Айбек Асанов', uni:'ala', fac:'ala-eng', program:'Computer Science', course:2, sem:3, about:'Учусь на Computer Science, интересуюсь backend-разработкой и хакатонами. Ищу команду для Smart City Bishkek.', subjects:['calc', 'dsa', 'java', 'db'], need:['calc', 'db'], can:['python', 'en'], interests:['Программирование', 'Хакатоны', 'Походы в горы', 'Стартапы'], skills:['Python', 'Git', 'SQL'], achievements:[{title:'Финалист хакатона Ala-Too Hack', year:'2025'}], certs:[{title:'IELTS 6.5', org:'British Council', year:'2025'}], experience:[{kind:'Волонтёрство', title:'Волонтёр на Дне открытых дверей', org:'Ala-Too', period:'2025'}], projects:[{title:'Бот расписания', desc:'Telegram-бот с расписанием пар для группы', link:'https://github.com/'}], languages:[{name:'Кыргызский', level:'Родной'}, {name:'Русский', level:'Свободно'}, {name:'Английский', level:'Средний'}], links:[{label:'GitHub', url:'https://github.com/'}], format:['online', 'offline']}};
+  u = {id:'demo', demo:true, email:'demo@ordo.kg', verified:false, created:Date.now(), privacy:{showGpa:false}, tutor:{status:'none'}, state:freshState(), profile:{name:'Айбек Асанов', uni:'ala', fac:'ala-eng', program:'Software Engineering', course:2, sem:3, about:'Учусь на Software Engineering, интересуюсь backend-разработкой и хакатонами. Ищу команду для Smart City Bishkek.', subjects:['calc', 'dsa', 'java', 'db'], need:['calc', 'db'], can:['python', 'en'], interests:['Программирование', 'Хакатоны', 'Походы в горы', 'Стартапы'], skills:['Python', 'Git', 'SQL'], achievements:[{title:'Финалист хакатона Ala-Too Hack', year:'2025'}], certs:[{title:'IELTS 6.5', org:'British Council', year:'2025'}], experience:[{kind:'Волонтёрство', title:'Волонтёр на Дне открытых дверей', org:'Ala-Too', period:'2025'}], projects:[{title:'Бот расписания', desc:'Telegram-бот с расписанием пар для группы', link:'https://github.com/'}], languages:[{name:'Кыргызский', level:'Родной'}, {name:'Русский', level:'Свободно'}, {name:'Английский', level:'Средний'}], links:[{label:'GitHub', url:'https://github.com/'}], format:['online', 'offline']}};
   DB.users.demo = u; DB.session = 'demo';
-  notify('system', 'Это демо-аккаунт для презентации. Он не связан с регистрацией и хранится на этом устройстве.', 'settings');
   notify('opp', 'Новая возможность по твоим интересам: Data Science Bootcamp', 'opp-o6');
   notify('event', 'Напоминание: «Хакатон Smart City Bishkek» в субботу в 10:00', 'event-e4');
   const c = ensureChat('t2', 'lesson'); c.msgs.push({me:true, text:'Здравствуйте! Можно занятие по Calculus перед мидтермом?', ts:Date.now() - 864e5}, {me:false, text:'Здравствуйте! Да, давай в четверг в 18:00 в библиотеке.', ts:Date.now() - 86e6}); c.ts = Date.now() - 86e6;
@@ -173,8 +178,10 @@ const FORMS = {
 };
 
 // ---------- Кнопки ----------
-const updPicker = key => { const a = document.getElementById('pk-sel-' + key), b = document.getElementById('pk-list-' + key); if (a) a.innerHTML = pickerSel(key); if (b) b.innerHTML = pickerList(key); };
+const updPicker = key => { const a = document.getElementById('pk-sel-' + key), b = document.getElementById('pk-list-' + key); if (a) { a.innerHTML = pickerSel(key); translateDom(a); } if (b) { b.innerHTML = pickerList(key); translateDom(b); } };
 const A = {
+  async notifPerm() { try { await Notification.requestPermission(); } catch (e) {} lastBadge = -1; render(); },
+  plan(v) { ST().plan = v; ST().planSince = Date.now(); save(); toast(v === 'free' ? 'Тариф: Базовый' : (PLANS.find(p => p.id === v)?.name || '') + ' · 7 дней бесплатно'); render(); },
   lang(v) { DB.lang = v; save(); render(); }, theme(v) { DB.theme = v; save(); render(); },
   demo() { const u = demoUser(); DB.session = u.id; save(); go('home'); toast('Демо-вход: ' + u.profile.name); },
   logout() { if (me()?.cloud) Api.signOut(); DB.session = null; save(); UI.q = ''; UI.loginErr = ''; go('welcome'); toast('Ты вышел из аккаунта. Данные сохранены'); },
@@ -235,8 +242,8 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('input', e => {
   const k = e.target.dataset?.in; if (!k) return;
-  if (k === 'q') { UI.q = e.target.value; document.getElementById('sr').innerHTML = searchResults(); }
-  if (k === 'tq') { UI.tq = e.target.value; document.getElementById('tl').innerHTML = tutorList(); }
+  if (k === 'q') { UI.q = e.target.value; const el = document.getElementById('sr'); el.innerHTML = searchResults(); translateDom(el); }
+  if (k === 'tq') { UI.tq = e.target.value; const el = document.getElementById('tl'); el.innerHTML = tutorList(); translateDom(el); }
   if (k === 'pickq') { UI.picker.q = e.target.value; updPicker(e.target.dataset.v); }
 });
 document.addEventListener('change', async e => {
@@ -246,7 +253,8 @@ document.addEventListener('change', async e => {
   if (d.dep) { const fac = document.getElementById('r-fac'), prog = document.getElementById('r-prog'), ph = fac.closest('[data-form="register"]') ? opt('', t('choose') + '…', '') : '';
     if (d.dep === 'uni') fac.innerHTML = ph + (uniById(el.value)?.faculties || []).map(f => opt(f.id, f.name)).join('');
     if (prog && d.dep !== 'prog') prog.innerHTML = ph + progOptions(fac.value);
-    if (document.getElementById('r-name')) readReg(); return; }
+    const crs = document.getElementById('r-course'); if (crs && prog) { const c = +crs.value || 1; crs.innerHTML = courseOpts(prog.value, Math.min(c, progYears(prog.value))); }
+    translateDom(fac.closest('form') || app); if (document.getElementById('r-name')) readReg(); return; }
   if (d.up) { const file = el.files?.[0]; if (!file) return;
     try {
       if (d.up === 'avatar') { const img = await shrink(file, 400); PR().avatar = me().cloud ? await Api.upload('avatars', DB.session + '.jpg', dataUrlToBlob(img)) : img; save(); toast('Фото профиля обновлено'); render(); }
@@ -263,8 +271,10 @@ for (const u of Object.values(DB.users)) { const p = u.profile; if (!p) continue
   if (u.tutor?.subjects) u.tutor.subjects = [...new Set(u.tutor.subjects.map(x => SUBJ_MAP[x] || x))];
   const ts = u.state?.tests; if (ts) for (const k of Object.keys(ts)) if (SUBJ_MAP[k]) { ts[SUBJ_MAP[k]] = ts[k]; delete ts[k]; } }
 async function boot() {
-  if (Api.init()) { app.innerHTML = '<div class="boot">' + mark(44) + '<p class="sm mu">Загрузка…</p></div>'; try { await Api.restore(); } catch (e) { console.warn(e); } }
+  const t0 = Date.now();
+  if (Api.init()) { try { await Api.restore(); } catch (e) { console.warn(e); } }
   render(); tick();
+  const sp = document.getElementById('splash'); if (sp) setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 500); }, navigator.webdriver ? 0 : Math.max(0, 1100 - (Date.now() - t0)));
   if (UI.linkErr) toast(UI.linkErr, 'err'); else if (UI.linkOk === 'signup') toast('Почта подтверждена');
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }

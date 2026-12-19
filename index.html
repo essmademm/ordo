@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#6C47FF">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="public/icons/icon-192.png">
+<style>#splash{position:fixed;inset:0;z-index:9999;background:#6C47FF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .45s ease,visibility .45s;font-family:Onest,system-ui,sans-serif}#splash.out{opacity:0;visibility:hidden}#splash svg{width:112px;height:112px;animation:spIn .7s cubic-bezier(.2,.8,.2,1) both}#splash .sp-n{color:#fff;font-size:30px;font-weight:700;letter-spacing:-.03em;animation:spIn .7s .12s cubic-bezier(.2,.8,.2,1) both}#splash .sp-l{position:absolute;bottom:calc(56px + env(safe-area-inset-bottom));width:44px;height:4px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}#splash .sp-l:after{content:"";position:absolute;inset:0;width:40%;border-radius:4px;background:#fff;animation:spL 1s ease-in-out infinite}#splash .dot{transform-origin:50px 50px;animation:spP 1.4s .5s ease-in-out infinite}@keyframes spIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}@keyframes spL{from{transform:translateX(-100%)}to{transform:translateX(250%)}}@keyframes spP{50%{transform:scale(1.25)}}@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}</style>
 <link rel="apple-touch-icon" href="public/icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ordo">
@@ -18,6 +19,7 @@
 </head>
 <body>
 <div id="app" class="app"><p style="padding:40px;text-align:center;font-family:Onest,system-ui,sans-serif">Ordo…</p></div>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-width="11"/><circle class="dot" cx="50" cy="50" r="12" fill="#FF7A59"/></svg><div class="sp-n">ordo</div><div class="sp-l"></div></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
 <script src="src/vendor/supabase.js"></script>
@@ -27,6 +29,7 @@
 <script src="src/js/reco.js"></script>
 <script src="src/js/core.js"></script>
 <script src="src/js/i18n.js"></script>
+<script src="src/js/i18n-ui.js"></script>
 <script src="src/js/api.js"></script>
 <script src="src/js/shell.js"></script>
 <script src="src/js/views/auth.js"></script>

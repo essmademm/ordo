@@ -26,7 +26,7 @@ function sidebar(r) {
   const item = k => `<a class="nv ${cur === k ? 'on' : ''}" href="#${k}" ${cur === k ? 'aria-current="page"' : ''}>${I(NAVI[k], 'width:20px;height:20px')}<span class="grow c1">${esc(t(k))}</span>${badge(navBadge(k))}</a>`;
   const u = me(), p = PR();
   return `<nav class="side" aria-label="Основная навигация">
-    <a class="logo" href="#home">${mark(34)}<span class="b" style="font-size:20px;letter-spacing:-.03em">Ordo</span>${u?.demo ? '<span class="tag warm" style="margin-left:auto">Демо</span>' : ''}</a>
+    <a class="logo" href="#home">${mark(34)}<span class="b" style="font-size:20px;letter-spacing:-.03em">Ordo</span></a>
     <a class="nv srch ${cur === 'search' ? 'on' : ''}" href="#search">${I('search', 'width:19px;height:19px')}<span>${esc(t('search'))}</span></a>
     <div class="navlist">${item('home')}</div>
     ${['learn', 'campus', 'community', 'me'].map(s => `<div class="grp">${esc(t(s))}</div><div class="navlist">${SECT[s].map(item).join('')}</div>`).join('')}
@@ -43,7 +43,7 @@ function tabbar(r) {
   return `<nav class="tabbar" aria-label="Разделы">${tab('home', 'home')}${tab('learn', last('learn'))}${tab('campus', last('campus'))}${tab('community', last('community'))}${tab('me', 'me')}</nav>`;
 }
 function mtop() {
-  return `<header class="mtop"><a class="logo grow" href="#home">${mark(32)}<span class="b" style="font-size:19px;letter-spacing:-.03em">Ordo</span>${me()?.demo ? '<span class="tag warm">Демо</span>' : ''}</a>
+  return `<header class="mtop"><a class="logo grow" href="#home">${mark(32)}<span class="b" style="font-size:19px;letter-spacing:-.03em">Ordo</span></a>
     <a class="btn ib" href="#search" aria-label="${esc(t('search'))}">${I('search', 'width:20px;height:20px')}</a>
     <a class="btn ib" href="#notifs" aria-label="${esc(t('notifs'))}">${I('bell', 'width:20px;height:20px')}${badge(unreadN())}</a></header>`;
 }

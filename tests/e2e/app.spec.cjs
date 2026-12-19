@@ -6,7 +6,7 @@ async function register(page, email = 'test.student@alatoo.edu.kg') {
   await page.fill('#r-name', 'Тест Студентов');
   await page.fill('#r-email', email);
   await page.fill('#r-pw', 'password1'); await page.fill('#r-pw2', 'password1');
-  await page.selectOption('#r-uni', 'ala'); await page.selectOption('#r-fac', 'ala-eng'); await page.selectOption('#r-prog', 'Computer Science');
+  await page.selectOption('#r-uni', 'ala'); await page.selectOption('#r-fac', 'ala-eng'); await page.selectOption('#r-prog', 'Software Engineering');
   await page.click('button[type=submit]');
   await expect(page).toHaveURL(/#onboard/);
 }
@@ -17,6 +17,20 @@ test('стартовый экран и переключение языка', asy
   await page.click('[data-a=lang][data-v=en]');
   await expect(page.locator('h1')).toContainText('study');
   await noOverflow(page);
+});
+
+test('весь интерфейс переводится на английский и кыргызский', async ({page}) => {
+  await page.goto('/');
+  await page.click('[data-a=lang][data-v=en]'); await page.click('[data-a=demo]');
+  await expect(page.locator('h1')).toContainText('Hi,');
+  for (const r of ['home', 'tutors', 'settings', 'chats']) {
+    await page.goto('/#' + r);
+    const nav = await page.locator('.side, .tabbar, nav').first().innerText().catch(() => '');
+    expect(nav.replace(/Айбек Асанов|АА/g, '')).not.toMatch(/[А-Яа-я]/);
+  }
+  await page.goto('/#settings'); await expect(page.locator('body')).toContainText('Plans');
+  await page.click('[data-a=lang][data-v=ky]');
+  await expect(page.locator('body')).toContainText('Тарифтер');
 });
 
 test('регистрация принимает только почту Ala-Too и проверяет пароль', async ({page}) => {

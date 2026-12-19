@@ -2,11 +2,13 @@
 // Университет → Факультет → Образовательная программа → Курс → Семестр → Предметы
 const UNIS = [
   {id:'ala', name:'Ala-Too International University', short:'Ala-Too', domains:['alatoo.edu.kg'], faculties:[
-    {id:'ala-eng', name:'Инженерии и информатики', programs:['Computer Science','Software Engineering','Computer Engineering']},
-    {id:'ala-eco', name:'Экономики и управления', programs:['Economics','Business Administration']},
-    {id:'ala-hum', name:'Социальных и гуманитарных наук', programs:['Psychology','Linguistics','International Relations']},
+    // Источник: alatoo.edu.kg (страница «Бакалавр») и college.alatoo.edu.kg; программы колледжа дополнены по списку направлений университета
+    {id:'ala-eng', name:'Инженерии и информатики', programs:['Software Engineering','Applied Mathematics and Informatics','Data Analysis and Intelligent Systems','Artificial Intelligence and Robotics','Cybersecurity and Ethical Hacking','Management in Information Technologies']},
+    {id:'ala-eco', name:'Экономики и управления', programs:['Finance and Credit','International Economics and Business','Management']},
+    {id:'ala-law', name:'Международного и бизнес-права', programs:['International and Business Law']},
+    {id:'ala-hum', name:'Социальных и гуманитарных наук', programs:['Linguistics and Translation','Philology','International Relations','Psychology','Pedagogy','Journalism','Foundations of Creative Industries']},
     {id:'ala-med', name:'Медицинский факультет', programs:['General Medicine']},
-    {id:'ala-col', name:'IT & Business College', programs:['Software Development','Business and Marketing']}]},
+    {id:'ala-col', name:'IT & Business College', programs:['Software for Computer Technology and Automated Systems','Computer Systems and Complexes','Design','Marketing','Economics and Accounting','Finance and Banking']}]},
   {id:'auca', name:'Американский университет в Центральной Азии', short:'АУЦА', domains:['auca.kg'], faculties:[
     {id:'auca-se', name:'Software Engineering', programs:['Software Engineering','Applied Mathematics and Informatics']},
     {id:'auca-eco', name:'Economics and Business', programs:['Economics','Business Administration']},
@@ -26,6 +28,9 @@ const UNIS = [
     {id:'kstu-it', name:'Факультет информационных технологий', programs:['Информатика и вычислительная техника','Программная инженерия']},
     {id:'kstu-en', name:'Энергетический факультет', programs:['Электроэнергетика']}]}
 ];
+// Сколько лет учатся на программе (по умолчанию 4 года бакалавриата)
+const PROG_YEARS = {'General Medicine':6, 'Software for Computer Technology and Automated Systems':3, 'Computer Systems and Complexes':3, 'Design':3, 'Marketing':3, 'Economics and Accounting':3, 'Finance and Banking':3};
+const progYears = p => PROG_YEARS[p] || 4;
 const uniById = id => UNIS.find(u => u.id === id);
 const facById = id => { for (const u of UNIS) { const f = u.faculties.find(x => x.id === id); if (f) return f; } return null; };
 const uniShort = id => uniById(id)?.short || '';
@@ -42,6 +47,9 @@ const SUBJ = [
   ['calc','Calculus','Математический анализ','math',1,1],
   ['db','Database Systems','Базы данных','cs',2,4],
   ['web','Web Development','Веб-разработка','cs',2,4],
+  ['js','Programming in JavaScript','Программирование на JavaScript','cs',1,2],
+  ['dart','Mobile Development with Dart','Мобильная разработка на Dart','cs',2,4],
+  ['testing','Software Testing and Debugging','Тестирование и отладка ПО','cs',2,4],
   ['micro','Microeconomics','Микроэкономика','eco',1,1],
   ['acc','Accounting','Бухгалтерский учёт','eco',1,2],
   ['psych','Psychology','Психология','hum',1,1],
@@ -61,7 +69,7 @@ const SUBJ = [
 ].map(([id, name, ru, area, course, sem, uni]) => ({id, name, ru, area, course, sem, uni:uni || null}));
 const subj = id => SUBJ.find(s => s.id === id) || {id, name:id};
 // Какие предметы относятся к какому факультету (для подсказок)
-const FAC_SUBJ = {'ala-eng':['python','cpp','java','dsa','discrete','calc','db','web'], 'ala-eco':['micro','acc'], 'ala-hum':['psych','ling'], 'ala-med':['anat','biochem'], 'ala-col':['python','web','uiux','mkt','acc']};
+const FAC_SUBJ = {'ala-eng':['python','cpp','java','js','dsa','discrete','calc','db','web','testing'], 'ala-eco':['micro','acc'], 'ala-hum':['psych','ling'], 'ala-med':['anat','biochem'], 'ala-col':['python','js','java','cpp','dart','db','testing','web','uiux','mkt','acc'], 'ala-law':['en']};
 const sName = id => subj(id).name;
 const sNames = ids => (ids || []).map(sName).join(', ');
 
@@ -71,8 +79,8 @@ const LANGS = ['Кыргызский','Русский','Английский','�
 // ---------- Демо-репетиторы (у каждого — студенческий профиль + режим репетитора) ----------
 const SEED_TUTORS = [
   {id:'t8',name:'Асель Жумалиева',uni:'ala',fac:'ala-med',program:'General Medicine',course:4,gpa:3.8,showGpa:true,subjects:['anat','biochem'],format:['offline'],price:450,about:'Помогаю первокурсникам с анатомией: атласы, схемы и разбор билетов к коллоквиумам.',exp:'2 года, ассистент на кафедре анатомии',academic:'verified',tests:{},reviews:[[5,'Нурай, 1 курс','Наконец разобралась с костной системой.'],[4,'Бакыт, 2 курс','Хорошо объясняет, но занятия только офлайн.']]},
-  {id:'t9',name:'Эмир Сыдыков',uni:'ala',fac:'ala-col',program:'Software Development',course:2,gpa:3.6,showGpa:false,subjects:['uiux','web','mkt'],format:['online','offline'],price:300,about:'Делаю интерфейсы в Figma и сайты на HTML/CSS. Покажу, как собрать портфолио.',exp:'1 год, фриланс',academic:'pending',tests:{},reviews:[[5,'Айжан, 1 курс','Помог сделать первый макет в Figma.']]},
-  {id:'t1',name:'Нурсултан Кадыров',uni:'ala',fac:'ala-cs',program:'Computer Science',course:3,gpa:3.8,showGpa:true,subjects:['calc1','discrete','python','ds'],format:['online','offline'],price:400,about:'Объясняю через задачи с реальных мидтермов. Помогаю первокурсникам с математикой и Python.',exp:'2 года, 31 урок в Ordo',academic:'verified',tests:{calc1:92,python:95},reviews:[[5,'Алина, 1 курс','Объяснил пределы за один вечер, сдала мидтерм на 87.'],[5,'Тимур, 1 курс','Понятно и без воды, всегда даёт домашнее задание.'],[4,'Айбек, 2 курс','Хорошо, но иногда торопится.']]},
+  {id:'t9',name:'Эмир Сыдыков',uni:'ala',fac:'ala-col',program:'Software for Computer Technology and Automated Systems',course:2,gpa:3.6,showGpa:false,subjects:['uiux','web','mkt'],format:['online','offline'],price:300,about:'Делаю интерфейсы в Figma и сайты на HTML/CSS. Покажу, как собрать портфолио.',exp:'1 год, фриланс',academic:'pending',tests:{},reviews:[[5,'Айжан, 1 курс','Помог сделать первый макет в Figma.']]},
+  {id:'t1',name:'Нурсултан Кадыров',uni:'ala',fac:'ala-cs',program:'Software Engineering',course:3,gpa:3.8,showGpa:true,subjects:['calc1','discrete','python','ds'],format:['online','offline'],price:400,about:'Объясняю через задачи с реальных мидтермов. Помогаю первокурсникам с математикой и Python.',exp:'2 года, 31 урок в Ordo',academic:'verified',tests:{calc1:92,python:95},reviews:[[5,'Алина, 1 курс','Объяснил пределы за один вечер, сдала мидтерм на 87.'],[5,'Тимур, 1 курс','Понятно и без воды, всегда даёт домашнее задание.'],[4,'Айбек, 2 курс','Хорошо, но иногда торопится.']]},
   {id:'t2',name:'Айдана Токтосунова',uni:'ala',fac:'ala-cs',program:'Software Engineering',course:4,gpa:3.9,showGpa:true,subjects:['calc1','calc2','prob','linalg'],format:['offline'],price:500,about:'Готовлю к экзаменам по математике. Первое занятие 20 минут — бесплатно.',exp:'3 года, ассистент преподавателя',academic:'verified',tests:{calc1:96,calc2:90},free:true,reviews:[[5,'Эрлан, 2 курс','Лучший разбор интегралов, который я видел.'],[5,'Дина, 1 курс','Сдала Calculus II с первого раза.']]},
   {id:'t3',name:'Бектур Эсенов',uni:'auca',fac:'auca-se',program:'Software Engineering',course:2,gpa:3.5,showGpa:false,subjects:['acad-en','ielts','phys1'],format:['online'],price:300,about:'IELTS 8.0. Помогаю с академическим письмом и speaking.',exp:'1 год',academic:'pending',tests:{ielts:85},free:true,reviews:[]},
   {id:'t4',name:'Мээрим Сатыбалдиева',uni:'manas',fac:'manas-com',program:'Журналистика',course:3,gpa:3.7,showGpa:true,subjects:['acad-en','turk','ielts'],format:['online','offline'],price:350,about:'Турецкий с нуля и английский для учёбы. Занимаюсь по учебникам «Манаса».',exp:'2 года',academic:'verified',tests:{turk:94},reviews:[[5,'Айгерим, 1 курс','IELTS speaking поднялся с 6 до 7.'],[4,'Улан, 2 курс','Хорошие материалы.']]},
@@ -83,16 +91,16 @@ const SEED_TUTORS = [
 // ---------- Демо-студенты ----------
 const SEED_STUDENTS = [
   {id:'s1',name:'Дастан Кенжебеков',uni:'ala',fac:'ala-cs',program:'Software Engineering',course:2,interests:['Дизайн','Походы в горы','Кино','Хакатоны'],can:['web'],need:['python','ds'],skills:['Figma','UI/UX','HTML/CSS'],format:['offline']},
-  {id:'s2',name:'Алина Маратова',uni:'ala',fac:'ala-cs',program:'Computer Science',course:1,interests:['Программирование','Музыка','Английский язык'],can:['python','acad-en'],need:['calc1','discrete'],skills:['Python'],format:['online','offline']},
+  {id:'s2',name:'Алина Маратова',uni:'ala',fac:'ala-cs',program:'Software Engineering',course:1,interests:['Программирование','Музыка','Английский язык'],can:['python','acad-en'],need:['calc1','discrete'],skills:['Python'],format:['online','offline']},
   {id:'s3',name:'Эрлан Токтогулов',uni:'auca',fac:'auca-eco',program:'Economics',course:3,interests:['Стартапы','Английский язык','Футбол','Предпринимательство'],can:['acad-en','micro'],need:['prob'],skills:['Excel','Маркетинг'],format:['online']},
   {id:'s4',name:'Бекзат Эсенгулов',uni:'kstu',fac:'kstu-it',program:'Информатика и вычислительная техника',course:2,interests:['Футбол','Походы в горы','Программирование'],can:['java','oop'],need:['calc1','acad-en'],skills:['Java','Git'],format:['offline']},
   {id:'s5',name:'Мээрим Садыкова',uni:'krsu',fac:'krsu-ir',program:'Международные отношения',course:1,interests:['Учёба за рубежом','Кино','Английский язык','Волонтёрство'],can:['acad-en','turk'],need:['calc1','python'],skills:['Публичные выступления'],format:['online']},
   {id:'s6',name:'Жибек Алымбекова',uni:'ala',fac:'ala-hum',program:'International Relations',course:2,interests:['Волонтёрство','Музыка','Учёба за рубежом'],can:['turk','ir-intro'],need:['python'],skills:['Организация мероприятий'],format:['offline']},
-  {id:'s7',name:'Азамат Бакиров',uni:'ala',fac:'ala-cs',program:'Computer Science',course:3,interests:['Хакатоны','Программирование','Стартапы','Data Science'],can:['java','python','algo'],need:['acad-en'],skills:['Python','Django','PostgreSQL'],format:['online','offline']},
+  {id:'s7',name:'Азамат Бакиров',uni:'ala',fac:'ala-cs',program:'Software Engineering',course:3,interests:['Хакатоны','Программирование','Стартапы','Data Science'],can:['java','python','algo'],need:['acad-en'],skills:['Python','Django','PostgreSQL'],format:['online','offline']},
   {id:'s8',name:'Сезим Кадырова',uni:'auca',fac:'auca-eco',program:'Business Administration',course:2,interests:['Стартапы','Дизайн','Музыка','Предпринимательство'],can:['mkt','micro'],need:['web'],skills:['Маркетинг','Canva'],format:['online']}
 ];
 const ABROAD = [
-  {id:'a1',name:'Элина Мамбетова',uni:'ala',city:'Сеул',country:'Южная Корея',host:'Korea University',fac:'ala-cs',about:'Семестр по обмену, Computer Science'},
+  {id:'a1',name:'Элина Мамбетова',uni:'ala',city:'Сеул',country:'Южная Корея',host:'Korea University',fac:'ala-cs',about:'Семестр по обмену, Software Engineering'},
   {id:'a2',name:'Данияр Жумабаев',uni:'manas',city:'Стамбул',country:'Турция',host:'Istanbul University',fac:'manas-eco',about:'Erasmus+, экономика'},
   {id:'a3',name:'Айсулуу Рыскулова',uni:'auca',city:'Берлин',country:'Германия',host:'TU Berlin',fac:'auca-se',about:'DAAD, программная инженерия'},
   {id:'a4',name:'Нурбек Осмонов',uni:'krsu',city:'Варшава',country:'Польша',host:'University of Warsaw',fac:'krsu-eco',about:'Магистратура, финансы'}

@@ -10,7 +10,7 @@ async function signUp(page, email, name) {
   await page.goto('/#register');
   await page.fill('#r-name', name); await page.fill('#r-email', email);
   await page.fill('#r-pw', 'password1'); await page.fill('#r-pw2', 'password1');
-  await page.selectOption('#r-uni', 'ala'); await page.selectOption('#r-fac', 'ala-eng'); await page.selectOption('#r-prog', 'Computer Science');
+  await page.selectOption('#r-uni', 'ala'); await page.selectOption('#r-fac', 'ala-eng'); await page.selectOption('#r-prog', 'Software Engineering');
   await page.click('button[type=submit]');
   await expect(page).toHaveURL(/#verify/);
   await page.fill('#v-code', '000000'); await page.click('form[data-form=verify] button[type=submit]');
@@ -21,7 +21,7 @@ async function signUp(page, email, name) {
 }
 test('регистрация с кодом из письма, выход и вход', async ({page}) => {
   await signUp(page, 'aibek@alatoo.edu.kg', 'Айбек Тестов');
-  await page.goto('/#settings'); await expect(page.locator('body')).toContainText('Почта подтверждена кодом');
+  await page.goto('/#settings'); await expect(page.locator('body')).toContainText('Почта подтверждена');
   await page.click('[data-a=logout]');
   await page.goto('/#login'); await page.fill('#l-email', 'aibek@alatoo.edu.kg'); await page.fill('#l-pw', 'password1'); await page.click('button[type=submit]');
   await expect(page).toHaveURL(/#home/);

@@ -16,13 +16,14 @@ V.welcome = () => `<div class="welcome2">
       <a class="btn pr big" href="#register">${esc(t('create'))}</a>
       <a class="btn big ghost" href="#login">${esc(t('signin'))}</a>
       ${typeof installEvt !== 'undefined' && installEvt ? `<button class="btn big ghost" data-a="install">${I('upload', 'width:18px;height:18px')}Установить приложение</button>` : ''}
-      <div class="demo-box"><button class="btn big" data-a="demo">${I('spark', 'width:18px;height:18px')}${esc(t('demo'))}</button><p class="xs mu" style="margin-top:8px">${esc(t('demoNote'))}</p></div>
+      <div class="demo-box"><button class="btn big" data-a="demo">${I('spark', 'width:18px;height:18px')}${esc(t('demo'))}</button></div>
     </section>
   </main></div>`;
 
 const authWrap = (title, sub, body) => `<div class="auth"><div class="bar"><a class="btn ib" href="#welcome" aria-label="${esc(t('back'))}">${I('back', 'width:20px;height:20px')}</a><span class="grow"></span><div style="width:260px">${langSeg()}</div></div>
   <div class="body"><div><h1 class="h" style="font-size:28px">${esc(title)}</h1>${sub ? `<p class="hint" style="margin-top:8px">${esc(sub)}</p>` : ''}</div>${body}</div></div>`;
 
+const courseOpts = (prog, cur) => Array.from({length:progYears(prog)}, (_, i) => opt(i + 1, i + 1, cur)).join('');
 const progOptions = (facId, cur) => (facById(facId)?.programs || []).map(p => opt(p, p, cur)).join('');
 V.register = () => { const r = UI.reg; return authWrap(t('regTitle'), t('regSub'), `<form data-form="register" class="stack" novalidate>
   <label class="field">${esc(t('fName'))}<input id="r-name" autocomplete="name" value="${esc(r.name || '')}" required maxlength="60">${ferr('name')}</label>
@@ -35,7 +36,7 @@ V.register = () => { const r = UI.reg; return authWrap(t('regTitle'), t('regSub'
   <label class="field">${esc(t('fFac'))}<select id="r-fac" data-dep="fac">${opt('', t('choose') + '…', r.fac)}${(uniById(r.uni)?.faculties || []).map(f => opt(f.id, f.name, r.fac)).join('')}</select>${ferr('fac')}</label>
   <div class="fgrid">
     <label class="field">${esc(t('fProg'))}<select id="r-prog" data-dep="prog">${opt('', t('choose') + '…', r.program)}${progOptions(r.fac, r.program)}</select>${ferr('program')}</label>
-    <label class="field">${esc(t('fCourse'))}<select id="r-course">${[1, 2, 3, 4, 5].map(c => opt(c, c, r.course || 1)).join('')}</select></label>
+    <label class="field">${esc(t('fCourse'))}<select id="r-course">${courseOpts(r.program, r.course || 1)}</select></label>
   </div>
   <button class="btn pr big" type="submit" ${UI.busy === 'register' ? 'disabled' : ''}>${UI.busy === 'register' ? 'Создаём аккаунт…' : esc(t('regBtn'))}</button>
   <p class="sm mu" style="text-align:center">${esc(t('haveAcc'))} <a href="#login" class="b" style="color:var(--ac)">${esc(t('signin'))}</a></p>
@@ -82,7 +83,7 @@ V.onboard = () => { const o = UI.onb; return `<div class="auth"><div class="bar"
     <button class="btn pr big" data-a="onbDone">Готово</button>
   </div></div>`; };
 
-const verifyNote = () => `<div class="note">${I('mail', 'width:20px;height:20px')}<div><div class="b">Почта ${esc(me().email)} не подтверждена</div><p class="sm" style="margin-top:2px">Подтверждение по ссылке из письма заработает после подключения почтового сервера. Письмо сейчас не отправляется. Пока аккаунт помечен как «почта не подтверждена».</p></div></div>`;
+const verifyNote = () => `<div class="note">${I('mail', 'width:20px;height:20px')}<div><div class="b">Почта ${esc(me().email)} не подтверждена</div></div></div>`;
 
 // ---------- Выбор предметов из единого каталога ----------
 // Официальные названия не переводятся; русская подсказка — мелким шрифтом.

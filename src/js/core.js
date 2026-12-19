@@ -137,11 +137,12 @@ const recPeople = (list, n) => {
 // ---------- UI ПОМОЩНИКИ ----------
 const UI = {verify:null, verifyErr:'', resetSent:false, resetEmail:'', q:'', qType:'all', qf:{uni:'',fac:'',course:'',subj:''}, tf:{subj:'',uni:'',fac:'',course:'',format:'',price:'',rating:'',gpa:'',verified:false,sort:'rec'}, showF:false, sw:{uni:'',fac:'',course:'',format:''}, ff:{uni:'',fac:'',course:'',interest:''}, evCat:'Все', oppType:'Все', mkCat:'Все', mkUni:'', savedTab:'all', notifTab:'all', chatTab:'chats', reg:{}, regErr:{}, login:{}, loginErr:'', resetState:null, req:{}, busy:null, picker:{q:'', uni:'', course:''}, test:null, photo:null, onb:{interests:[], subjects:[]}, pick:{}, tq:'', evUni:'', typing:null, draft:''};
 let toastT;
-const toast = (m, kind) => { const el = document.getElementById('toast'); el.textContent = m; el.className = 'toast show ' + (kind || ''); clearTimeout(toastT); toastT = setTimeout(() => el.className = 'toast', 2600); };
+const toast = (m, kind) => { const el = document.getElementById('toast'); el.textContent = typeof tr === 'function' ? tr(m, DB.lang) : m; el.className = 'toast show ' + (kind || ''); clearTimeout(toastT); toastT = setTimeout(() => el.className = 'toast', 2600); };
 const go = h => { if (location.hash.slice(1) === h) render(); else location.hash = h; };
 const isDark = () => DB.theme === 'dark' || (DB.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
 const badge = n => n ? `<span class="bdg">${n > 9 ? '9+' : n}</span>` : '';
-const mark = s => `<span class="mark" style="width:${s}px;height:${s}px">${I('logo', `width:${Math.round(s * .54)}px;height:${Math.round(s * .54)}px;stroke-width:2.4`)}</span>`;
+const LOGO_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true" width="100%" height="100%"><circle cx="50" cy="50" r="23.9" fill="none" stroke="#fff" stroke-width="6.8"/><circle cx="50" cy="50" r="7.6" fill="#FF7A59"/></svg>';
+const mark = s => `<span class="mark" style="width:${s}px;height:${s}px">${LOGO_SVG}</span>`;
 const nextI = () => I('next', 'width:18px;height:18px;color:var(--mu)');
 const initials = n => esc(String(n || '?').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase());
 const avatar = (p, size = 44) => p?.avatar ? `<img class="av" src="${esc(p.avatar)}" alt="" style="width:${size}px;height:${size}px;object-fit:cover">` : `<span class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .36)}px">${initials(p?.name)}</span>`;

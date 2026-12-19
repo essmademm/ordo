@@ -1,5 +1,4 @@
 // ================= ГЛАВНАЯ «ПОДОБРАЛИ ДЛЯ ТЕБЯ», ПОИСК, СОХРАНЁННОЕ, УВЕДОМЛЕНИЯ =================
-const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер'; };
 const priceTxt = n => n ? n.toLocaleString('ru-RU') + ' сом' : 'Бесплатно';
 const ratingTxt = x => { const r = tutorRating(x), n = tutorReviews(x).length; return r ? `★ ${r.toFixed(1)} · ${n} ${n === 1 ? 'отзыв' : n < 5 ? 'отзыва' : 'отзывов'}` : 'Пока нет отзывов'; };
 const profilePct = () => { const p = PR(); const f = [p.avatar, p.about, p.subjects?.length, p.skills?.length, p.interests?.length, p.achievements?.length || p.certs?.length, p.experience?.length || p.projects?.length, p.languages?.length, p.links?.length]; return Math.round(f.filter(Boolean).length / f.length * 100); };
@@ -30,8 +29,7 @@ V.home = () => {
   const side = [opp && compact('opp-' + opp.o.id, opp.o.type, opp.o.title, dlText(opp.o.deadline), opp.why), prj && compact('project-' + prj.p.id, 'Команда', prj.p.title, 'Ищут: ' + prj.p.need[0][0], prj.why)].filter(Boolean);
   return shell('home', `<div class="homev">
   <section class="hhero">
-    <h1 class="h">${esc(greet())}, ${esc(first)}!</h1>
-    <p class="mu">${esc([uniShort(p.uni), p.program, p.course ? p.course + ' курс' : ''].filter(Boolean).join(' · '))}</p>
+    <h1 class="h">Привет, ${esc(first)}!</h1>
     <form data-form="qsearch" class="qs hq" role="search"><label class="sr" for="qs">Поиск по Ordo</label>${I('search', 'width:22px;height:22px;color:var(--mu)')}<input id="qs" placeholder="Предметы, люди, события, возможности..." autocomplete="off"><button class="btn pr" type="submit">Найти</button></form>
     <nav class="qcats" aria-label="Быстрые разделы"><a href="#tutors">Репетиторы</a><a href="#opps" data-a="qOpp">Стажировки</a><a href="#events">События</a><a href="#teams">Команды</a></nav>
     ${hint ? `<div class="hhint"><a href="#profile">Профиль заполнен на ${pct}%. Дополни его, чтобы подборка была точнее</a><button class="btn link" data-a="hideHint" aria-label="Скрыть подсказку">${I('x', 'width:16px;height:16px')}</button></div>` : ''}

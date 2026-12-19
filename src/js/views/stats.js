@@ -19,7 +19,6 @@ V.stats = () => {
   const gap = (d.demand || []).map(r => ({key:r.key, n:r.n - ((d.supply || []).find(s => s.key === r.key)?.n || 0)})).filter(r => r.n > 0);
   return shell('me', `${subhead('Аналитика платформы', 'settings')}<div class="stack" style="gap:24px">
   ${UI.statsErr ? `<div class="note err">${esc(UI.statsErr)}</div>` : ''}
-  <p class="hint">${d.source === 'server' ? 'Данные с сервера Ordo, только суммарные показатели без личной информации.' : 'Локальная версия: показатели по данным на этом устройстве и демо-контенту.'}</p>
   <div class="kpis">${[['Студентов', d.users], ['Репетиторов', d.tutors], ['Заявок', d.requests], ['Сообщений', d.messages]].map(([l, v]) => `<div class="kpi"><b>${v ?? 0}</b><span class="sm mu">${l}</span></div>`).join('')}</div>
   <div class="fgrid">
     <section class="card pad stack"><h2 class="h" style="font-size:17px">Спрос: с какими предметами просят помощь</h2>${barList(d.demand || [], sName)}</section>

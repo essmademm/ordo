@@ -248,3 +248,11 @@ button.tag{border:0;cursor:pointer}
 .boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .install{display:flex;gap:12px;align-items:center}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Тарифы */
+.plans{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.plan{border:1px solid var(--bd);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.plan.hot{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.plan.cur{background:var(--acs)}
+.pprice{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.pf{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;flex:1}
+.pf li{display:flex;gap:8px;align-items:flex-start}.pf li svg{flex:none;margin-top:3px}

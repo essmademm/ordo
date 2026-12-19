@@ -12,6 +12,7 @@ const Api = {
     this.sb = window.supabase.createClient(c.supabaseUrl, c.supabaseAnonKey, {auth:{persistSession:true, autoRefreshToken:true, storageKey:'ordo-auth'}});
     this.on = true; return true;
   },
+  site() { return location.origin + location.pathname; },
   err(e) { const m = e?.message || String(e);
     if (/Invalid login credentials/i.test(m)) return 'Неверная почта или пароль';
     if (/Email not confirmed/i.test(m)) return 'Почта не подтверждена. Введи код из письма';
@@ -22,16 +23,23 @@ const Api = {
     return m; },
 
   // ---------- Аккаунт ----------
-  async signUp(email, password, meta) { const {error} = await this.sb.auth.signUp({email, password, options:{data:meta}}); if (error) throw new Error(this.err(error)); },
-  async resend(email) { const {error} = await this.sb.auth.resend({type:'signup', email}); if (error) throw new Error(this.err(error)); },
+  async signUp(email, password, meta) { const {error} = await this.sb.auth.signUp({email, password, options:{data:meta, emailRedirectTo:this.site()}}); if (error) throw new Error(this.err(error)); },
+  async resend(email) { const {error} = await this.sb.auth.resend({type:'signup', email, options:{emailRedirectTo:this.site()}}); if (error) throw new Error(this.err(error)); },
   async verify(email, token, type = 'signup') { const {data, error} = await this.sb.auth.verifyOtp({email, token, type}); if (error) throw new Error(this.err(error)); await this.load(data.user); return data.user; },
   async signIn(email, password) { const {data, error} = await this.sb.auth.signInWithPassword({email, password}); if (error) throw new Error(this.err(error)); await this.load(data.user); },
-  async sendReset(email) { const {error} = await this.sb.auth.resetPasswordForEmail(email); if (error) throw new Error(this.err(error)); },
+  async sendReset(email) { const {error} = await this.sb.auth.resetPasswordForEmail(email, {redirectTo:this.site()}); if (error) throw new Error(this.err(error)); },
   async confirmReset(email, token, password) { const {error} = await this.sb.auth.verifyOtp({email, token, type:'recovery'}); if (error) throw new Error(this.err(error)); const r = await this.sb.auth.updateUser({password}); if (r.error) throw new Error(this.err(r.error)); const {data} = await this.sb.auth.getUser(); await this.load(data.user); },
   async setPassword(password) { const {error} = await this.sb.auth.updateUser({password}); if (error) throw new Error(this.err(error)); },
   async signOut() { clearInterval(this.pollT); try { await this.sb.auth.signOut(); } catch (e) {} },
   async restore() {
-    const {data} = await this.sb.auth.getSession();
+    // Переход по ссылке из письма: Supabase кладёт токен в адрес (#access_token=...&type=signup|recovery)
+    const h = new URLSearchParams(location.hash.slice(1)), fromLink = h.has('access_token') || h.has('error_description');
+    const {data, error} = await this.sb.auth.getSession();
+    if (fromLink) {
+      if (h.has('error_description') || error) UI.linkErr = /expired/i.test(h.get('error_code') || h.get('error_description') || '') ? 'Ссылка из письма устарела. Войди или запроси новое письмо' : 'Ссылка из письма не сработала. Попробуй войти';
+      else if (data.session) UI.linkOk = h.get('type') === 'recovery' ? 'recovery' : 'signup';
+      history.replaceState(null, '', location.pathname + (UI.linkOk === 'recovery' ? '#newpw' : '#'));
+    }
     if (data.session?.user) { try { await this.load(data.session.user); } catch (e) { console.warn(e); } }
     else if (me() && me().cloud) DB.session = null;
   },

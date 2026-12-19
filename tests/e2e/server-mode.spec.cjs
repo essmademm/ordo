@@ -45,3 +45,16 @@ test('два студента: заявка и сообщение доходят
   await rq.locator('[data-a=reqAcc]').click();
   await expect(page.locator('.rq', {hasText:'Quin Студент'}).locator('.tag').first()).toContainText('принята');
 });
+test('ссылка из письма: сброс пароля и устаревшая ссылка', async ({page}) => {
+  await signUp(page, 'link@alatoo.edu.kg', 'Линк Тестов');
+  await page.goto('/#access_token=x&refresh_token=y&type=recovery'); await page.reload();
+  await expect(page).toHaveURL(/#newpw$/);
+  await page.fill('#np-pw', 'newpass22'); await page.click('form[data-form=newpw] button[type=submit]');
+  await expect(page).toHaveURL(/#home/);
+  await page.goto('/#settings'); await page.click('[data-a=logout]');
+  await page.goto('/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired'); await page.reload();
+  await expect(page.locator('#toast')).toContainText('устарела');
+  await expect(page).not.toHaveURL(/error/);
+  await page.goto('/#login'); await page.fill('#l-email', 'link@alatoo.edu.kg'); await page.fill('#l-pw', 'newpass22'); await page.click('button[type=submit]');
+  await expect(page).toHaveURL(/#home/);
+});

@@ -144,6 +144,8 @@ const collectTutor = () => { const u = me(); u.tutor = Object.assign(u.tutor || 
 function newRequest(o) { const r = Object.assign({id:uid('r'), dir:'out', status:'sent', ts:Date.now()}, o); ST().requests.unshift(r); if (o.kind !== 'team' && isReal(o.to)) deliver(o.to, null, r); return r; }
 
 const FORMS = {
+  async newpw() { const n = val('np-pw'); if (n.length < 8 || !/\d/.test(n)) return toast('Пароль: 8+ символов и цифра', 'err'); UI.busy = 'newpw'; render();
+    try { await Api.setPassword(n); UI.busy = ''; toast('Пароль изменён'); go('home'); } catch (err) { UI.busy = ''; render(); toast(err.message, 'err'); } },
   register: doRegister, login: doLogin,
   async verify() { const code = val('v-code').replace(/\D/g, ''); if (code.length < 6) { UI.verifyErr = 'Введи 6 цифр из письма'; return render(); } UI.busy = 'verify'; UI.verifyErr = ''; render();
     try { await Api.verify(UI.verify.email, code, 'signup'); UI.busy = null; UI.reg = {}; UI.onb = {interests:[], subjects:[]}; notify('system', 'Почта подтверждена. Добро пожаловать в Ordo!', 'settings'); save(); go('onboard'); }
@@ -263,6 +265,7 @@ for (const u of Object.values(DB.users)) { const p = u.profile; if (!p) continue
 async function boot() {
   if (Api.init()) { app.innerHTML = '<div class="boot">' + mark(44) + '<p class="sm mu">Загрузка…</p></div>'; try { await Api.restore(); } catch (e) { console.warn(e); } }
   render(); tick();
+  if (UI.linkErr) toast(UI.linkErr, 'err'); else if (UI.linkOk === 'signup') toast('Почта подтверждена');
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 boot();
